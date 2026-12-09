@@ -1,0 +1,26 @@
+name: The Gate
+
+# Runs The Gate on every pull request: secrets and personal data in
+# the code, and the README's claims checked against the real tree.
+# Report-only — it never changes a file. A BLOCK verdict fails the
+# step; PASS WITH FLAGS is advisory and leaves the step green.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: The Gate — release readiness check
+        uses: I-comply/the-gate-action@v1
+        with:
+          path: "."
+          fail-on-block: "true"
