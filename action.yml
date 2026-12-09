@@ -1,0 +1,65 @@
+name: "The Gate — Release Readiness Check for AI-Built Products"
+description: "Release-readiness check for AI-built products: secrets, personal data, licence and README claims. Report-only."
+author: "Daniel Ron Stevens"
+branding:
+  icon: "check-circle"
+  color: "green"
+
+inputs:
+  path:
+    description: "Directory tree to check, relative to the workspace."
+    required: false
+    default: "."
+  fail-on-block:
+    description: "Fail the step (exit 2) when the verdict is BLOCK. The verdict is reported either way."
+    required: false
+    default: "true"
+  max-file-size-kb:
+    description: "Skip files larger than this in the secret and personal-data scan."
+    required: false
+    default: "1024"
+
+outputs:
+  verdict:
+    description: "The Gate's verdict: PASS, PASS WITH FLAGS, BLOCK, or ERROR."
+    value: ${{ steps.gate.outputs.verdict }}
+  blockers-count:
+    description: "Number of blocker findings."
+    value: ${{ steps.gate.outputs.blockers-count }}
+  flags-count:
+    description: "Number of flag findings."
+    value: ${{ steps.gate.outputs.flags-count }}
+  findings-count:
+    description: "Total findings (blockers + flags)."
+    value: ${{ steps.gate.outputs.findings-count }}
+  summary-json:
+    description: "Path to the JSON record of the check."
+    value: ${{ steps.gate.outputs.summary-json }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: gate
+      shell: bash
+      run: |
+        set +e
+        JSON_OUT="${{ runner.temp }}/gate-summary.json"
+        MD_OUT="${{ runner.temp }}/gate-summary.md"
+        python3 "${{ github.action_path }}/scanner/gate_check.py" \
+          --path "${{ inputs.path }}" \
+          --fail-on-block "${{ inputs.fail-on-block }}" \
+          --max-file-size-kb "${{ inputs.max-file-size-kb }}" \
+          --output-json "$JSON_OUT" \
+          --output-summary "$MD_OUT"
+        STATUS=$?
+        cat "$MD_OUT" >> "$GITHUB_STEP_SUMMARY"
+        VERDICT=$(python3 -c "import json;print(json.load(open('$JSON_OUT'))['verdict'])")
+        BLOCKERS=$(python3 -c "import json;print(json.load(open('$JSON_OUT'))['blockers'])")
+        FLAGS=$(python3 -c "import json;print(json.load(open('$JSON_OUT'))['flags'])")
+        TOTAL=$(python3 -c "import json;print(json.load(open('$JSON_OUT'))['blockers'] + json.load(open('$JSON_OUT'))['flags'])")
+        echo "verdict=$VERDICT" >> "$GITHUB_OUTPUT"
+        echo "blockers-count=$BLOCKERS" >> "$GITHUB_OUTPUT"
+        echo "flags-count=$FLAGS" >> "$GITHUB_OUTPUT"
+        echo "findings-count=$TOTAL" >> "$GITHUB_OUTPUT"
+        echo "summary-json=$JSON_OUT" >> "$GITHUB_OUTPUT"
+        exit $STATUS
