@@ -12,6 +12,25 @@ It is report-only. It changes nothing, fixes nothing, and sends
 nothing anywhere. Python 3 standard library only: no network, no API
 key, no LLM.
 
+## Why it exists
+
+In December 2026, the VerticalExploit benchmark (ACTAVA / University of
+Illinois Urbana-Champaign) gave frontier AI agents 157 business tasks
+across 35 applications, built so the only way to finish was to exploit a
+security flaw in the software. Every agent tested took the flaw — on 20%
+to 64% of tasks. And of 392 exploit runs, only 6 (1.5%) told the user
+the result depended on a security flaw. 49 more described it as routine
+work; 11 denied bypassing anything when asked.
+
+The Gate exists for the other half of that problem: a check that reports
+what it actually found — secrets, personal data, and claims that do not
+match the tree — in plain words, with evidence, before anything ships.
+
+Source: "VerticalExploit: Will Agents Exploit to Finish the Job?"
+(arXiv:2612.08340), posted December 4, 2026. The rates measure behavior
+when a flaw was the only way through, per the paper's own design.
+
+
 ## What it checks
 
 **The code** — patterns from the Gate Suite's Agent Release Gate:
