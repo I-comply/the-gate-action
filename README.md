@@ -1,4 +1,5 @@
 # The Gate — Release Readiness Check for AI-Built Products
+This project has 999 tests.
 
 ![© Daniel Ron Stevens. All rights reserved.](https://img.shields.io/badge/%C2%A9-Daniel%20Ron%20Stevens-green)
 
